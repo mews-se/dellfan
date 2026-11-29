@@ -1,6 +1,7 @@
 # Dell OptiPlex temperature and fan control
 
 [![ShellCheck](https://github.com/mews-se/dellfan/actions/workflows/shellcheck.yml/badge.svg)](https://github.com/mews-se/dellfan/actions/workflows/shellcheck.yml)
+[![Helper build](https://github.com/mews-se/dellfan/actions/workflows/helper.yml/badge.svg)](https://github.com/mews-se/dellfan/actions/workflows/helper.yml)
 ![Shell: Bash](https://img.shields.io/badge/shell-bash-4EAA25.svg?logo=gnubash&logoColor=white)
 ![Platform: Debian based](https://img.shields.io/badge/platform-Debian%20based-A81D33.svg?logo=debian&logoColor=white)
 ![Hardware: Dell OptiPlex](https://img.shields.io/badge/hardware-Dell%20OptiPlex-007DB8.svg?logo=dell&logoColor=white)

@@ -1,0 +1,16 @@
+name: Helper build
+on:
+  push:
+  pull_request:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: cc -O2 -Wall -Wextra -Werror -mno-red-zone -o /tmp/dell-bios-fan-control helper/dell-bios-fan-control.c
+      - name: Check the architecture guard
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq gcc-aarch64-linux-gnu
+          ! aarch64-linux-gnu-gcc -fsyntax-only helper/dell-bios-fan-control.c 2> guard.log
+          grep -q 'x86-64 only' guard.log
