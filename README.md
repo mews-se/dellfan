@@ -47,7 +47,7 @@ install copies the script to ```/usr/local/bin/dellfan``` and ends by offering a
 
 ## helper/
 
-A vendored copy of [dell-bios-fan-control](https://github.com/mews-se/dell-bios-fan-control), which toggles the BIOS fan control with SMM calls 0x34a3/0x35a3, the same pair the kernel driver uses for whitelisted desktops. GPL-2.0-or-later, unlike the rest of the repo which is MIT; the original copyright headers are kept in the source. SMM code lineage: i8k by Massimo Dal Zotto, dellfan by Carlos Alberto Lopez Perez, dell-bios-fan-control by Tom Freudenberg.
+The SMM helper that toggles the BIOS fan control with the calls 0x34a3/0x35a3, the same pair the kernel driver uses for whitelisted desktops. It is maintained here; it started as a fork of Tom Freudenberg's dell-bios-fan-control, and the [standalone repository](https://github.com/mews-se/dell-bios-fan-control) it had for a while is archived. GPL-2.0-or-later, unlike the rest of the repo which is MIT; the original copyright headers are kept in the source. SMM code lineage: i8k by Massimo Dal Zotto, dellfan by Carlos Alberto Lopez Perez, dell-bios-fan-control by Tom Freudenberg.
 
 # Manual setup
 
