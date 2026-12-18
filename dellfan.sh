@@ -418,7 +418,13 @@ EOF
 install_helper_bin() {
     [ -f "$HELPER_SRC" ] || die "helper source missing at $HELPER_SRC"
     command -v cc > /dev/null || die "no C compiler - install gcc first"
-    cc -O2 -Wall "${HELPER_CFLAGS[@]}" -o "$HELPER_BIN" "$HELPER_SRC" || die "helper build failed"
+    # build beside the target and rename, so a failed build leaves the
+    # binary a running drop-in uses alone
+    if ! cc -O2 -Wall "${HELPER_CFLAGS[@]}" -o "$HELPER_BIN.new" "$HELPER_SRC"; then
+        rm -f "$HELPER_BIN.new"
+        die "helper build failed"
+    fi
+    mv -f "$HELPER_BIN.new" "$HELPER_BIN"
     echo "built $HELPER_BIN"
 }
 
