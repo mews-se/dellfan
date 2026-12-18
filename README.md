@@ -39,7 +39,7 @@ install asks for the control temperatures (fan start and full speed, default 40 
 
 On a machine the driver does not officially support, install offers to configure and load the module itself. It tries ```ignore_dmi=1``` first, which only skips the model list - the EC still has to answer Dell's SMM signature, so it cannot load on the wrong hardware. Only if that fails does it fall back to ```force=1```, which skips the signature check and the BIOS-bug blacklists too and taints the kernel, so dellfan warns loudly and tells you to probe before trusting anything.
 
-The fancontrol drop-in also has a failsafe: anything that stops fancontrol, including a crash, leaves every fan at max instead of at whatever level happened to be set. Better loud than cooked. tempcontrol has the same failsafe built in.
+The fancontrol drop-in also has a failsafe: anything that stops fancontrol, including a crash, leaves every fan at max instead of at whatever level happened to be set. Better loud than cooked. tempcontrol has the same failsafe built in. Switching between fancontrol and tempcontrol stops the running one only once the other is ready to start, and starts it again if the other won't come up.
 
 detect also flags leftovers from earlier attempts, like i8kmon crash looping on a desktop (it is a laptop tool that dies looking for a battery), two fan daemons fighting over the same fan, an ```/etc/fancontrol``` pinned to another hwmon than dell_smm, or one that leaves one of the fans out. install offers to rewrite such a config.
 

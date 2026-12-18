@@ -467,8 +467,12 @@ offer_aliases() {
 }
 
 install_fancontrol() {
-    local missing
+    local missing stopped=""
     [ -n "${PWMS[*]}" ] || die "no pwm files - this track needs the pwm interface"
+    if [ "$TC" = active ]; then
+        confirm "tempcontrol is active and would fight fancontrol - switch it off?" ||
+            die "nothing changed - tempcontrol keeps running"
+    fi
     ensure_pkgs fancontrol lm-sensors
     missing=$(fancontrol_missing)
     if [ ! -f /etc/fancontrol ]; then
@@ -492,11 +496,6 @@ install_fancontrol() {
     fi
     write_temps_conf
     apply_temps_fancontrol
-    if [ "$TC" = active ]; then
-        if confirm "tempcontrol is active and would fight fancontrol - disable it?"; then
-            systemctl disable --now tempcontrol
-        fi
-    fi
     if [ "$1" = helper ]; then
         install_helper_bin
         mkdir -p "$(dirname "$FC_DROPIN")"
@@ -513,21 +512,38 @@ EOF
     else
         rm -f "$FC_DROPIN"
     fi
+    # everything is in place, so the old daemon goes only now, and comes back
+    # if fancontrol fails
+    if [ "$TC" = active ]; then
+        systemctl stop tempcontrol || die "tempcontrol would not stop - fancontrol not started"
+        stopped=1
+    fi
     systemctl daemon-reload
     systemctl enable fancontrol > /dev/null 2>&1 || true
     if ! systemctl restart fancontrol || ! systemctl is-active --quiet fancontrol; then
         rm -f "$FC_DROPIN"
         systemctl daemon-reload
         systemctl reset-failed fancontrol 2> /dev/null || true
+        if [ -n "$stopped" ]; then
+            systemctl disable --now fancontrol > /dev/null 2>&1 || true
+            systemctl start tempcontrol || die "fancontrol would not start and tempcontrol would not come back - run dellfan max"
+            die "fancontrol would not start, tempcontrol is back - see journalctl -u fancontrol"
+        fi
         systemctl restart fancontrol || true
         die "fancontrol would not start - see journalctl -u fancontrol"
     fi
+    [ -z "$stopped" ] || systemctl disable tempcontrol > /dev/null 2>&1 || true
     echo "fancontrol running"
     install_self
     offer_aliases
 }
 
 install_tempcontrol() {
+    local stopped=""
+    if [ "$FC" = active ]; then
+        confirm "fancontrol is active and would fight tempcontrol - switch it off?" ||
+            die "nothing changed - fancontrol keeps running"
+    fi
     ensure_pkgs i8kutils lm-sensors
     I8KFAN=$(command -v i8kfan || true)
     [ -n "$I8KFAN" ] || die "i8kfan missing - apt install i8kutils"
@@ -535,11 +551,6 @@ install_tempcontrol() {
     if systemctl is-enabled i8kmon > /dev/null 2>&1; then
         systemctl disable --now i8kmon
         echo "disabled i8kmon (laptop tool, crash loops on desktops)"
-    fi
-    if [ "$FC" = active ]; then
-        if confirm "fancontrol is active and would fight tempcontrol - disable it?"; then
-            systemctl disable --now fancontrol
-        fi
     fi
     install -m 755 "$SRC_DIR/tempcontrol.sh" "$TC_SCRIPT" || die "tempcontrol.sh missing - run install from the repo clone"
     install -m 644 "$SRC_DIR/tempcontrol.service" "$TC_UNIT" || die "tempcontrol.service missing - run install from the repo clone"
@@ -555,14 +566,24 @@ EOF
     else
         rm -f "$TC_DROPIN"
     fi
+    if [ "$FC" = active ]; then
+        systemctl stop fancontrol || die "fancontrol would not stop - tempcontrol not started"
+        stopped=1
+    fi
     systemctl daemon-reload
     systemctl enable tempcontrol > /dev/null 2>&1
     if ! systemctl restart tempcontrol || ! systemctl is-active --quiet tempcontrol; then
         rm -f "$TC_DROPIN"
         systemctl daemon-reload
         systemctl reset-failed tempcontrol 2> /dev/null || true
+        if [ -n "$stopped" ]; then
+            systemctl disable --now tempcontrol > /dev/null 2>&1 || true
+            systemctl start fancontrol || die "tempcontrol would not start and fancontrol would not come back - run dellfan max"
+            die "tempcontrol would not start, fancontrol is back - see journalctl -u tempcontrol"
+        fi
         die "tempcontrol would not start - see journalctl -u tempcontrol"
     fi
+    [ -z "$stopped" ] || systemctl disable fancontrol > /dev/null 2>&1 || true
     echo "tempcontrol running"
     install_self
     offer_aliases
