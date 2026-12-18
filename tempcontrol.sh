@@ -47,6 +47,11 @@ while true; do
     echo "Error: unable to read $sensor." >&2
     exit 1
   fi
+  # Anything but a number fails every comparison below and lands on level 0.
+  if ! [[ $temp =~ ^-?[0-9]+$ ]]; then
+    echo "Error: $sensor gave '$temp', not a temperature." >&2
+    exit 1
+  fi
 
   if [ "$temp" -ge "$LEVEL2_UP" ]; then
     new_level=2
