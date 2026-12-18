@@ -95,7 +95,7 @@ Check sensors to make sure that fan speed and temperature is showing correctly
 Notes:
 - The script finds the ```coretemp``` hwmon device by name, so there is no sensor path to edit.
 - The script drives the right fan only (```i8kfan - <level>``` leaves the left one alone), and so do dellfan's max and probe on a machine without pwm files.
-- As a failsafe, both fans are set to max whenever the script exits (including ```systemctl stop```), so the machine is never left without cooling. A temperature reading that isn't a number ends the script like a failed read; systemd starts it again after five seconds.
+- As a failsafe, both fans are set to max whenever the script exits (including ```systemctl stop```), so the machine is never left without cooling. A temperature reading that isn't a number ends the script like a failed read, and so does a fan level that i8kfan doesn't confirm; systemd starts it again after five seconds.
 - The control temperatures come from ```/etc/dellfan.conf``` (set with ```dellfan temps```); without that file the defaults at the top of ```tempcontrol.sh``` apply. The poll interval is a variable at the top of the script.
 
 Credits: [Tom Freudenberg](https://github.com/TomFreudenberg), [Ronny Svedman](https://github.com/RonnySvedman)

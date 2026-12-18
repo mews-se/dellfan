@@ -23,7 +23,13 @@ LEVEL2_DOWN=$(((HIGH - 3) * 1000))
 
 # Failsafe: never leave the machine without cooling. Whatever makes this
 # script exit (sensor error, systemctl stop, crash), set both fans to max.
-trap '/usr/bin/i8kfan 2 2 > /dev/null; exit' EXIT INT TERM
+# Only a log line is left to do if that fails too.
+failsafe() {
+  local state
+  state=$(/usr/bin/i8kfan 2 2 2> /dev/null)
+  [ "${state##* }" = 2 ] || echo "Error: the failsafe could not max the fan (i8kfan said '$state')." >&2
+}
+trap 'failsafe; exit' EXIT INT TERM
 
 # Locate the sensor by hwmon name instead of a hardcoded hwmon number,
 # which changes between boots depending on module load order.
@@ -66,8 +72,15 @@ while true; do
   fi
 
   # i8k SMM calls briefly stall the CPU, so skip them when nothing changed.
+  # i8kfan exits 0 even when the call fails; its output ends with the right
+  # fan's state as read back, -1 on failure. Anything else than the level
+  # asked for goes the error way: the trap maxes the fans, systemd restarts.
   if [ "$new_level" -ne "$level" ]; then
-    /usr/bin/i8kfan - "$new_level" > /dev/null
+    state=$(/usr/bin/i8kfan - "$new_level" 2> /dev/null)
+    if [ "${state##* }" != "$new_level" ]; then
+      echo "Error: i8kfan did not set the fan to $new_level (it said '$state')." >&2
+      exit 1
+    fi
     level=$new_level
   fi
 
